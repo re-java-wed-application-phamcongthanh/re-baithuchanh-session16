@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold">Manage Categories</h2>
+            <a href="/admin/categories/add" class="btn btn-primary">+ Add New Category</a>
+        </div>
+
+        <div th:if="${errorMessage}" class="error-message" th:text="${errorMessage}"></div>
+
+        <div class="card shadow-sm border-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Products</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cat : ${categories}">
+                            <td th:text="${cat.id}">1</td>
+                            <td class="fw-medium" th:text="${cat.name}">Electronics</td>
+                            <td>
+                                <span th:if="${cat.status}" class="badge bg-success-subtle text-success border border-success-subtle badge-status">Active</span>
+                                <span th:unless="${cat.status}" class="badge bg-secondary-subtle text-secondary border border-secondary-subtle badge-status">Inactive</span>
+                            </td>
+                            <td th:text="${cat.products.size()}">0</td>
+                            <td class="text-end">
+                                <a th:href="@{/admin/categories/edit/{id}(id=${cat.id})}" class="btn btn-sm btn-outline-primary me-2">Edit</a>
+                                <a th:href="@{/admin/categories/delete/{id}(id=${cat.id})}" 
+                                   class="btn btn-sm btn-outline-danger" 
+                                   onclick="return confirm('Are you sure you want to delete this category?')">Delete</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

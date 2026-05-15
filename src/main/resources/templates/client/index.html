@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+
+    <div class="container mt-4">
+        <!-- Search Form -->
+        <div class="card p-4 mb-4 shadow-sm border-0">
+            <form th:action="@{/}" method="get" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="name" class="form-control" placeholder="Search by name..." th:value="${searchDTO.name}">
+                </div>
+                <div class="col-md-2">
+                    <select name="categoryId" class="form-select">
+                        <option value="">All Categories</option>
+                        <option th:each="cat : ${categories}" th:value="${cat.id}" 
+                                th:text="${cat.name}" th:selected="${cat.id == searchDTO.categoryId}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" name="minPrice" class="form-control" placeholder="Min Price" th:value="${searchDTO.minPrice}">
+                </div>
+                <div class="col-md-2">
+                    <input type="number" name="maxPrice" class="form-control" placeholder="Max Price" th:value="${searchDTO.maxPrice}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">🔍 Search</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Product List -->
+        <div class="row row-cols-1 row-cols-md-4 g-4">
+            <div class="col" th:each="product : ${products}">
+                <div class="card h-100 border-0 shadow-sm">
+                    <img th:src="${product.image != null ? product.image : 'https://placehold.co/400x300?text=Product'}" 
+                         class="card-img-top product-image" alt="Product Image">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold" th:text="${product.name}">Product Name</h5>
+                        <p class="text-muted small" th:text="${product.category.name}">Category</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fs-5 fw-bold text-primary" th:text="${#numbers.formatCurrency(product.price)}">$0.00</span>
+                            <span class="badge bg-light text-dark" th:text="'Stock: ' + ${product.stock}">10</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3">
+                        <form th:action="@{/cart/add}" method="post">
+                            <input type="hidden" name="productId" th:value="${product.id}">
+                            <button type="submit" class="btn btn-outline-primary w-100" th:disabled="${product.stock <= 0}">
+                                Add to Cart
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav th:if="${totalPages > 1}" class="mt-5">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link" th:href="@{/(page=${currentPage - 1})}">Previous</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" 
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link" th:href="@{/(page=${i})}" th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{/(page=${currentPage + 1})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

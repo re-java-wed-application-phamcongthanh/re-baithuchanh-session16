@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/base :: head}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold">Manage Products</h2>
+            <a href="/admin/products/add" class="btn btn-primary">+ Add New Product</a>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Image</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${productPage.content}">
+                            <td>
+                                <img th:src="${p.image != null ? p.image : 'https://placehold.co/100x100'}" 
+                                     class="rounded" width="40" height="40" style="object-fit: cover;">
+                            </td>
+                            <td class="fw-medium" th:text="${p.name}">iPhone 15</td>
+                            <td th:text="${p.category.name}">Electronics</td>
+                            <td class="fw-bold" th:text="${#numbers.formatCurrency(p.price)}">$999</td>
+                            <td>
+                                <span th:classappend="${p.stock < 10} ? 'text-danger fw-bold' : ''" 
+                                      th:text="${p.stock}">50</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/admin/products/edit/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary me-2">Edit</a>
+                                <a th:href="@{/admin/products/delete/{id}(id=${p.id})}" 
+                                   class="btn btn-sm btn-outline-danger" 
+                                   onclick="return confirm('Delete this product?')">Delete</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav th:if="${productPage.totalPages > 1}" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${productPage.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/products(page=${productPage.number - 1})}">Previous</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, productPage.totalPages - 1)}" 
+                    th:classappend="${i == productPage.number} ? 'active'">
+                    <a class="page-link" th:href="@{/admin/products(page=${i})}" th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${productPage.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/products(page=${productPage.number + 1})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>
